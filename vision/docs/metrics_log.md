@@ -51,6 +51,28 @@ This replaces the unpaired classical vs. CNN comparison below for UIEB.
   over 20 levels bluer than the input (blue mean minus red/green mean).
   UIEB scores do not show it, so TrashCan frames need a separate check.
 
+### Color U-Net pilot (validation split, provisional)
+
+Short CPU run to decide whether the architecture deserves GPU time: UIEB
+only, 2,000 steps, batch 8, 128x128 training images. Scored on the 89 UIEB
+validation images at 256x256; the test split was not used for this model.
+
+| Method | PSNR | SSIM |
+|---|---|---|
+| Unprocessed input | 17.84 ± 4.88 | 0.7665 ± 0.1405 |
+| CNN simple (documented checkpoint) | 19.68 ± 3.51 | 0.8405 ± 0.0872 |
+| CNN simple, retrained with the pilot recipe | 19.70 ± 2.75 | 0.8652 ± 0.0648 |
+| Color U-Net | 24.07 ± 4.22 | 0.9191 ± 0.0607 |
+
+- With the same recipe the original CNN does not improve in PSNR, so the
+  gain comes from the architecture, not from the training recipe.
+- TrashCan frames that turn over 20 levels bluer drop from 19% to 3%.
+- UIEB contains exact duplicates: 2 validation and 3 test images also appear
+  in train. Excluding the 4 validation images most similar to train
+  (correlation over 0.9) leaves the Color U-Net at 23.92 dB.
+- One seed, and the checkpoint was selected on this same split. The final
+  figure must come from the GPU run on the test split.
+
 ## Deep learning restoration (CNN simple) — Full-reference metrics (PSNR / SSIM)
 
 Evaluated on the `test` split only (never train/val), from a
