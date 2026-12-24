@@ -1,6 +1,7 @@
 """Mask providers: from a detection box to the pixels of the object."""
 
-from typing import Protocol
+from pathlib import Path
+from typing import Any, Protocol
 
 import cv2
 import numpy as np
@@ -91,3 +92,46 @@ class GrabCutMask:
         mask = np.zeros((frame.height, frame.width), dtype=bool)
         mask[top:top + crop.shape[0], left:left + crop.shape[1]] = found
         return mask
+
+
+class SamMask:
+    """Segment Anything prompted with the detection box.
+
+    It needs no training on this project's data. ``mobile_sam.pt`` runs
+    on a CPU; Ultralytics downloads it when the file is missing.
+    """
+
+    mask_id = "mobile_sam"
+
+    def __init__(
+        self,
+        checkpoint: Path | str = "mobile_sam.pt",
+        *,
+        model: Any | None = None,
+        device: str = "cpu",
+    ) -> None:
+        if model is None:
+            # Imported here so the other providers do not need PyTorch.
+            from ultralytics import SAM
+
+            model = SAM(str(checkpoint))
+        self._model = model
+        self._device = device
+
+    def segment(
+        self,
+        detection: Detection,
+        frame: FramePacket,
+    ) -> np.ndarray | None:
+        result = self._model.predict(
+            frame.image.copy(),
+            bboxes=[list(detection.bbox_xyxy)],
+            device=self._device,
+            verbose=False,
+        )[0]
+        if result.masks is None or len(result.masks.data) == 0:
+            return None
+        mask = result.masks.data[0].cpu().numpy().astype(bool)
+        if mask.shape != (frame.height, frame.width):
+            raise RuntimeError("SAM returned a mask of another size")
+        return mask if mask.any() else None

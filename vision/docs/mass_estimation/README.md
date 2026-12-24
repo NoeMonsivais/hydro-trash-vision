@@ -28,7 +28,8 @@ s_m^2 = s_model^2 + (b * s_A)^2
 | `refraction.py` | Exact flat-port ray tracing, for simulation and checks |
 | `camera.py`, `calibrate_camera.py` | Underwater calibration, angular area, port offset |
 | `ranging.py` | Fixed distance, lasers, stereo, ultrasound: one shared record |
-| `segmentation.py` | Box and GrabCut baselines; a learned model plugs in here |
+| `segmentation.py` | Box, GrabCut, and MobileSAM prompted with the detection box |
+| `evaluate_masks.py` | Compares them with TrashCan reference masks |
 | `area.py` | Projected area with separate error terms |
 | `mass_models.py` | Global mean, group mean, areal, and power models |
 | `shell.py` | Expected coefficients for thin-walled objects |
@@ -43,8 +44,26 @@ s_m^2 = s_model^2 + (b * s_A)^2
 python -m vision.src.mass_estimation.simulate
 python -m vision.src.mass_estimation.calibrate_camera --help
 python -m pytest vision/tests/test_mass_optics.py \
-  vision/tests/test_mass_models.py vision/tests/test_mass_estimator.py
+  vision/tests/test_mass_models.py vision/tests/test_mass_estimator.py \
+  vision/tests/test_mask_evaluation.py
 ```
+
+## Choosing the segmentation method
+
+`evaluate_masks` gives every method the same annotated box, on objects
+from the validation split of dataset v2 (separated by dive). MobileSAM
+needs no training, so its result decides whether training a
+segmentation model is worth the GPU time.
+
+```bash
+python -m vision.src.mass_estimation.evaluate_masks --limit 20
+python -m vision.src.mass_estimation.evaluate_masks --limit 300
+```
+
+It needs TrashCan under `vision/data/public_datasets/TrashCan`, runs on
+a CPU, and writes `runs/masks/summary.json`. Do not run it on the test
+split. Annotated boxes are better than detected ones, so these results
+are an upper bound for the full system.
 
 ## Assumptions to verify with real data
 
