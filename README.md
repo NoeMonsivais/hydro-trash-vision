@@ -60,7 +60,9 @@ combined contract, unit, and integration test cases. These tests
 primarily validate interfaces and deterministic behavior, not the
 end-to-end performance of the trained models.
 
-Block C physical mass estimation and Block D full-pipeline benchmarking
+Block C has a code skeleton tested on synthetic data only (see
+`vision/docs/mass_estimation/README.md`). Its calibration with a real
+camera and weighed objects, and Block D full-pipeline benchmarking,
 remain pending.
 
 ## Architecture
@@ -415,6 +417,9 @@ as substitutes for experimental evidence.
   - [ ] Evaluate detection performance on representative close-range underwater or river imagery
 - [ ] Validate end-to-end inference using trained restoration and detection checkpoints
 - [ ] Mass/volume estimation with underwater camera calibration
+  - [x] Measurement chain, mass models, and error budget implemented and tested on synthetic data
+  - [ ] Underwater calibration of the project camera
+  - [ ] Calibration and evaluation with weighed objects
 - [ ] Full-pipeline latency and resource benchmarking
 - [x] Modular repository structure, frozen `requirements.txt`
 
