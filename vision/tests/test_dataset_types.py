@@ -9,13 +9,17 @@ from PIL import Image
 
 from vision.src.core.contracts import CLASS_NAMES
 from vision.src.detection.dataset_v2 import build_types as module
-from vision.src.detection.dataset_v2.build_types import build_types
+from vision.src.detection.dataset_v2.build_types import (
+    build_types,
+    concentration,
+)
 from vision.src.detection.dataset_v2.object_types import (
     NAMED_TYPES,
     OBJECT_TYPES,
     derive_types,
     load_types,
 )
+from vision.src.detection.dataset_v2.splits import GroupProfile, SplitPlan
 
 PLASTIC = CLASS_NAMES.index("trash_plastic")
 ROV = CLASS_NAMES.index("rov")
@@ -85,7 +89,9 @@ def built(tmp_path_factory):
     material, types = write_versions(root)
     path = root / "types.json"
     path.write_text(json.dumps(derive_types(material, types)))
-    return material, types, path, build_types(material, {}, path)
+    return material, types, path, build_types(
+        material, {}, path, seeds=range(42, 46)
+    )
 
 
 def test_types_follow_the_box_not_the_annotation_id(built):
@@ -124,10 +130,34 @@ def test_split_is_disjoint_and_covers_every_type(built):
         assert splits.setdefault(
             image.group_id, image.final_split
         ) == image.final_split
-    assert report["warnings"] == []
     for split in ("train", "val", "test"):
         assert min(report["annotations_per_type"][split].values()) > 0
     assert frozen["assignments"] == splits
+
+
+def test_frozen_split_is_reused_and_checked(built):
+    material, _, path, (images, _, frozen, _) = built
+    again = build_types(material, {}, path, frozen)
+    assert again[0] == images
+    other = frozen | {"merged_videos": {"vid_000001": "x"}}
+    with pytest.raises(ValueError, match="another TrashCan copy"):
+        build_types(material, {}, path, other)
+
+
+def test_concentration_detects_a_dominant_dive():
+    def plan_for(counts):
+        profiles, assignments = [], []
+        for split in ("train", "val", "test"):
+            for index, count in enumerate(counts):
+                name = f"TrashCan:{split}{index}"
+                profiles.append(GroupProfile(
+                    "TrashCan", name, (name,), (count,) * 7, 0, 0
+                ))
+                assignments.append((name, split))
+        return profiles, SplitPlan(tuple(assignments), (0, 0, 0), (), ())
+
+    assert concentration(*plan_for([10, 10, 10, 10])) == pytest.approx(0.25)
+    assert concentration(*plan_for([97, 1, 1, 1])) > 0.9
 
 
 def test_types_from_another_copy_are_rejected(built, tmp_path):
@@ -158,6 +188,10 @@ def test_command_exports_both_label_sets(built, tmp_path, monkeypatch):
     }.items():
         monkeypatch.setattr(module, name, value)
 
+    search = module.select_plan
+    monkeypatch.setattr(
+        module, "select_plan", lambda p, _: search(p, range(42, 44))
+    )
     monkeypatch.setattr(sys, "argv", ["build_types"])
     module.main()
     assert not (tmp_path / "out").exists()
@@ -180,6 +214,9 @@ def test_command_exports_both_label_sets(built, tmp_path, monkeypatch):
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["export"]["train"]["negative_images"] > 0
 
-    (tmp_path / "split.json").write_text("{}")
+    changed = json.loads((tmp_path / "split.json").read_text())
+    changed["seed"] = -1
+    (tmp_path / "split.json").write_text(json.dumps(changed))
+    monkeypatch.setattr(sys, "argv", ["build_types", "--search"])
     with pytest.raises(SystemExit, match="differs"):
         module.main()

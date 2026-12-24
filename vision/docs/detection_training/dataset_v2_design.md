@@ -137,9 +137,13 @@ and rov. Classes were fixed before training any model on them.
 - Boxes come from the material annotations. The type annotations lack
   208 of them, which are kept as `other_trash`.
 - Groups are the same dives as in v2. The split is new, balanced by type
-  and by images without trash. It was chosen from label counts only.
-- Validation bottles rise from 3 to 17 and cans from 17 to 70. Bottles
-  appear in only 7 groups, so their AP remains unreliable.
+  and by images without trash. It was chosen from label counts only:
+  among 160 seeds, the least dominated by single dives in val and test,
+  with an imbalance of at most 0.06. A first version balanced box counts
+  alone, and one dive held 78 % of the `other_trash` boxes in val.
+- Validation bottles rise from 3 to 11 and cans from 17 to 69. Bottles
+  appear in only 7 groups, so their AP remains unreliable. In test, one
+  dive still holds 80 to 92 % of the bottles, cans, and containers.
 - `other_trash` includes objects the annotators could not identify, and
   a visual check found some cans, bags, and containers among them. This
   label noise limits the achievable precision of the named types.

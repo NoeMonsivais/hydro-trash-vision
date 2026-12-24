@@ -1,78 +1,103 @@
 {
-  "seed": 61,
-  "warnings": [],
+  "seed": 187,
   "images": {
-    "test": 1094,
-    "train": 5180,
-    "val": 938
+    "test": 1091,
+    "train": 5044,
+    "val": 1077
   },
   "annotations_per_type": {
     "train": {
-      "trash_bag": 631,
-      "trash_bottle": 82,
-      "trash_can": 321,
-      "trash_container": 357,
-      "other_trash": 2891,
-      "rov": 2299
+      "trash_bag": 635,
+      "trash_bottle": 88,
+      "trash_can": 320,
+      "trash_container": 359,
+      "other_trash": 2946,
+      "rov": 2322
     },
     "val": {
-      "trash_bag": 142,
-      "trash_bottle": 17,
-      "trash_can": 70,
-      "trash_container": 75,
-      "other_trash": 694,
-      "rov": 525
+      "trash_bag": 137,
+      "trash_bottle": 11,
+      "trash_can": 69,
+      "trash_container": 73,
+      "other_trash": 636,
+      "rov": 498
     },
     "test": {
-      "trash_bag": 135,
+      "trash_bag": 136,
       "trash_bottle": 27,
-      "trash_can": 68,
+      "trash_can": 70,
       "trash_container": 78,
-      "other_trash": 625,
-      "rov": 492
+      "other_trash": 628,
+      "rov": 496
     }
   },
   "groups_per_type": {
     "train": {
-      "trash_bag": 23,
+      "trash_bag": 22,
       "trash_bottle": 3,
-      "trash_can": 14,
+      "trash_can": 13,
       "trash_container": 8,
-      "other_trash": 75,
-      "rov": 60
+      "other_trash": 55,
+      "rov": 52
     },
     "val": {
       "trash_bag": 7,
       "trash_bottle": 2,
-      "trash_can": 4,
+      "trash_can": 5,
       "trash_container": 5,
-      "other_trash": 5,
-      "rov": 10
+      "other_trash": 20,
+      "rov": 18
     },
     "test": {
-      "trash_bag": 5,
+      "trash_bag": 6,
       "trash_bottle": 2,
       "trash_can": 3,
       "trash_container": 2,
-      "other_trash": 16,
+      "other_trash": 21,
       "rov": 12
+    }
+  },
+  "largest_group_share_per_type": {
+    "train": {
+      "trash_bag": 0.293,
+      "trash_bottle": 0.455,
+      "trash_can": 0.359,
+      "trash_container": 0.27,
+      "other_trash": 0.184,
+      "rov": 0.191
+    },
+    "val": {
+      "trash_bag": 0.65,
+      "trash_bottle": 0.636,
+      "trash_can": 0.522,
+      "trash_container": 0.329,
+      "other_trash": 0.154,
+      "rov": 0.235
+    },
+    "test": {
+      "trash_bag": 0.463,
+      "trash_bottle": 0.889,
+      "trash_can": 0.8,
+      "trash_container": 0.923,
+      "other_trash": 0.204,
+      "rov": 0.232
     }
   },
   "export": {
     "train": {
-      "images": 5180,
-      "negative_images": 594,
-      "annotations": 6581
+      "images": 5044,
+      "negative_images": 596,
+      "annotations": 6670
     },
     "val": {
-      "images": 938,
-      "negative_images": 130,
-      "annotations": 1523
+      "images": 1077,
+      "negative_images": 128,
+      "annotations": 1424
     },
     "test": {
-      "images": 1094,
+      "images": 1091,
       "negative_images": 127,
-      "annotations": 1425
+      "annotations": 1435
     }
   }
 }
