@@ -14,7 +14,7 @@ import torch
 from torch import nn
 
 from vision.src.restoration.classical import restore_classical_pipeline
-from vision.src.restoration.deep_model import RestorationCNN
+from vision.src.restoration.models import load_model
 
 
 VISION_ROOT = Path(__file__).resolve().parents[2]
@@ -56,26 +56,14 @@ def _validate_restoration_output(
 def load_cnn_checkpoint(
     checkpoint_path: Path,
     device: torch.device,
-) -> RestorationCNN:
-    """Load trained CNN weights without importing evaluation scripts."""
+) -> nn.Module:
+    """Load a trained restoration network from any supported checkpoint."""
     if not checkpoint_path.is_file():
         raise FileNotFoundError(
             f"CNN checkpoint not found: {checkpoint_path}"
         )
 
-    model = RestorationCNN()
-
-    state_dict = torch.load(
-        checkpoint_path,
-        map_location=device,
-        weights_only=True,
-    )
-
-    model.load_state_dict(state_dict)
-    model.to(device)
-    model.eval()
-
-    return model
+    return load_model(checkpoint_path, device)
 
 
 class ClassicalRestorer:
