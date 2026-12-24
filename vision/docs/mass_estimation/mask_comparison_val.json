@@ -1,0 +1,373 @@
+{
+  "split": "val",
+  "seed": 0,
+  "limit": 300,
+  "excluded": {
+    "object cut by the image border": 90
+  },
+  "providers": {
+    "box": {
+      "all": {
+        "objects": 300,
+        "groups": 26,
+        "mean_iou": 0.5761749186667657,
+        "median_area_ratio": 1.5920491441276012,
+        "area_log_sigma": 0.21568830966641728,
+        "no_mask": 0,
+        "median_ms": 0.03774649999854773,
+        "mean_iou_95": [
+          0.49848128377016465,
+          0.6427478283623714
+        ]
+      },
+      "by_class": {
+        "trash_etc": {
+          "objects": 92,
+          "groups": 18,
+          "mean_iou": 0.5805334223227154,
+          "median_area_ratio": 1.5825801581855994,
+          "area_log_sigma": 0.1845426191083309,
+          "no_mask": 0,
+          "median_ms": 0.0414309999712259,
+          "mean_iou_95": [
+            0.46970782106164244,
+            0.6734911235152615
+          ]
+        },
+        "trash_fabric": {
+          "objects": 14,
+          "groups": 3,
+          "mean_iou": 0.5825273779196162,
+          "median_area_ratio": 1.5103712340321311,
+          "area_log_sigma": 0.15149477868399527,
+          "no_mask": 0,
+          "median_ms": 0.03725900000972615,
+          "mean_iou_95": [
+            0.24557038482272128,
+            0.6816267730496454
+          ]
+        },
+        "trash_fishing_gear": {
+          "objects": 10,
+          "groups": 2,
+          "mean_iou": 0.5294743282639589,
+          "median_area_ratio": 1.849448705549207,
+          "area_log_sigma": 0.21115118657980042,
+          "no_mask": 0,
+          "median_ms": 0.032718999989356234,
+          "mean_iou_95": [
+            0.4510922891169459,
+            0.5817290210286342
+          ]
+        },
+        "trash_metal": {
+          "objects": 48,
+          "groups": 7,
+          "mean_iou": 0.45928885738602787,
+          "median_area_ratio": 1.9555211307759097,
+          "area_log_sigma": 0.5582266114505946,
+          "no_mask": 0,
+          "median_ms": 0.03941700001064419,
+          "mean_iou_95": [
+            0.24240822064952208,
+            0.7247166711962287
+          ]
+        },
+        "trash_paper": {
+          "objects": 18,
+          "groups": 2,
+          "mean_iou": 0.6016676240357047,
+          "median_area_ratio": 1.6675193286761365,
+          "area_log_sigma": 0.03754630860372616,
+          "no_mask": 0,
+          "median_ms": 0.0424834999819268,
+          "mean_iou_95": [
+            0.47193675889328063,
+            0.6092988513970239
+          ]
+        },
+        "trash_plastic": {
+          "objects": 96,
+          "groups": 12,
+          "mean_iou": 0.6444966196354511,
+          "median_area_ratio": 1.478357874609546,
+          "area_log_sigma": 0.13319236883647706,
+          "no_mask": 0,
+          "median_ms": 0.03184450000048855,
+          "mean_iou_95": [
+            0.5428555476058842,
+            0.7131619325248749
+          ]
+        },
+        "trash_rubber": {
+          "objects": 6,
+          "groups": 2,
+          "mean_iou": 0.7054479098416849,
+          "median_area_ratio": 1.4581622519485218,
+          "area_log_sigma": 0.021919910784634972,
+          "no_mask": 0,
+          "median_ms": 0.04194899997855828,
+          "mean_iou_95": [
+            0.6765294825659732,
+            0.7343663371173964
+          ]
+        },
+        "trash_wood": {
+          "objects": 16,
+          "groups": 3,
+          "mean_iou": 0.43831430260001647,
+          "median_area_ratio": 2.206036799889472,
+          "area_log_sigma": 0.1424448105726205,
+          "no_mask": 0,
+          "median_ms": 0.04524999999944157,
+          "mean_iou_95": [
+            0.14715719063545152,
+            0.469089034085102
+          ]
+        }
+      }
+    },
+    "grabcut": {
+      "all": {
+        "objects": 300,
+        "groups": 26,
+        "mean_iou": 0.37637145070379907,
+        "median_area_ratio": 0.4613080379430854,
+        "area_log_sigma": 0.9460253129231796,
+        "no_mask": 35,
+        "median_ms": 17.9448519999994,
+        "mean_iou_95": [
+          0.29239437787801503,
+          0.4638952657890851
+        ]
+      },
+      "by_class": {
+        "trash_etc": {
+          "objects": 92,
+          "groups": 18,
+          "mean_iou": 0.30238484259689696,
+          "median_area_ratio": 0.4025853350278811,
+          "area_log_sigma": 0.8323769533413271,
+          "no_mask": 12,
+          "median_ms": 6.1547550000113915,
+          "mean_iou_95": [
+            0.21843014902605837,
+            0.3908787088706636
+          ]
+        },
+        "trash_fabric": {
+          "objects": 14,
+          "groups": 3,
+          "mean_iou": 0.38518444199378754,
+          "median_area_ratio": 0.50378545842719,
+          "area_log_sigma": 0.7994813306810071,
+          "no_mask": 2,
+          "median_ms": 27.571823999977596,
+          "mean_iou_95": [
+            0.22395954137211901,
+            0.8928787681649087
+          ]
+        },
+        "trash_fishing_gear": {
+          "objects": 10,
+          "groups": 2,
+          "mean_iou": 0.1644223330775042,
+          "median_area_ratio": 0.6751312242871329,
+          "area_log_sigma": 1.6861095675033135,
+          "no_mask": 3,
+          "median_ms": 75.23300750000317,
+          "mean_iou_95": [
+            0.003600294104804443,
+            0.40565539153655383
+          ]
+        },
+        "trash_metal": {
+          "objects": 48,
+          "groups": 7,
+          "mean_iou": 0.22687974308600242,
+          "median_area_ratio": 0.2057460611677479,
+          "area_log_sigma": 2.158512002465552,
+          "no_mask": 7,
+          "median_ms": 91.8742194999993,
+          "mean_iou_95": [
+            0.08712355472707545,
+            0.4242087298378593
+          ]
+        },
+        "trash_paper": {
+          "objects": 18,
+          "groups": 2,
+          "mean_iou": 0.3523959540864585,
+          "median_area_ratio": 0.42107066596883547,
+          "area_log_sigma": 1.1912658442409954,
+          "no_mask": 4,
+          "median_ms": 52.329879000012625,
+          "mean_iou_95": [
+            0.32853698907325546,
+            0.7579983593109105
+          ]
+        },
+        "trash_plastic": {
+          "objects": 96,
+          "groups": 12,
+          "mean_iou": 0.4953231778164026,
+          "median_area_ratio": 0.5424528301886793,
+          "area_log_sigma": 0.6793867941509985,
+          "no_mask": 7,
+          "median_ms": 6.92770899999573,
+          "mean_iou_95": [
+            0.3594873060203762,
+            0.6327804671585097
+          ]
+        },
+        "trash_rubber": {
+          "objects": 6,
+          "groups": 2,
+          "mean_iou": 0.589738420519395,
+          "median_area_ratio": 0.8116784631813606,
+          "area_log_sigma": 0.3209786535797142,
+          "no_mask": 0,
+          "median_ms": 18.097854500013,
+          "mean_iou_95": [
+            0.23592032564808332,
+            0.9435565153907067
+          ]
+        },
+        "trash_wood": {
+          "objects": 16,
+          "groups": 3,
+          "mean_iou": 0.6082758586476082,
+          "median_area_ratio": 0.8125074690676811,
+          "area_log_sigma": 0.19830876577335305,
+          "no_mask": 0,
+          "median_ms": 57.60533950001445,
+          "mean_iou_95": [
+            0.3333333333333333,
+            0.7068708554370984
+          ]
+        }
+      }
+    },
+    "mobile_sam": {
+      "all": {
+        "objects": 300,
+        "groups": 26,
+        "mean_iou": 0.7177810466639649,
+        "median_area_ratio": 0.9119715714912598,
+        "area_log_sigma": 0.1986908842556306,
+        "no_mask": 0,
+        "median_ms": 732.551285000028,
+        "mean_iou_95": [
+          0.6625039552138792,
+          0.769196684642826
+        ]
+      },
+      "by_class": {
+        "trash_etc": {
+          "objects": 92,
+          "groups": 18,
+          "mean_iou": 0.6555203007973632,
+          "median_area_ratio": 0.8452098419580922,
+          "area_log_sigma": 0.2895256082018459,
+          "no_mask": 0,
+          "median_ms": 732.158333000001,
+          "mean_iou_95": [
+            0.5782683591952924,
+            0.7257592508534687
+          ]
+        },
+        "trash_fabric": {
+          "objects": 14,
+          "groups": 3,
+          "mean_iou": 0.8091081295229418,
+          "median_area_ratio": 0.9412898148167775,
+          "area_log_sigma": 0.1443827670956372,
+          "no_mask": 0,
+          "median_ms": 727.3194970000247,
+          "mean_iou_95": [
+            0.6660045745864343,
+            0.9026093413909658
+          ]
+        },
+        "trash_fishing_gear": {
+          "objects": 10,
+          "groups": 2,
+          "mean_iou": 0.7259915728244258,
+          "median_area_ratio": 1.061801086154873,
+          "area_log_sigma": 0.1385500944507223,
+          "no_mask": 0,
+          "median_ms": 735.2662829999588,
+          "mean_iou_95": [
+            0.5860952154023716,
+            0.8192558111057952
+          ]
+        },
+        "trash_metal": {
+          "objects": 48,
+          "groups": 7,
+          "mean_iou": 0.6751741542040243,
+          "median_area_ratio": 0.8799777463597956,
+          "area_log_sigma": 0.19205531063951353,
+          "no_mask": 0,
+          "median_ms": 734.1652755000041,
+          "mean_iou_95": [
+            0.6091783194818458,
+            0.804432341793358
+          ]
+        },
+        "trash_paper": {
+          "objects": 18,
+          "groups": 2,
+          "mean_iou": 0.8686475467744128,
+          "median_area_ratio": 0.9329703128815013,
+          "area_log_sigma": 0.042407204884451766,
+          "no_mask": 0,
+          "median_ms": 727.0963519999896,
+          "mean_iou_95": [
+            0.8392,
+            0.8703797554082017
+          ]
+        },
+        "trash_plastic": {
+          "objects": 96,
+          "groups": 12,
+          "mean_iou": 0.740237679385442,
+          "median_area_ratio": 0.9030515950963784,
+          "area_log_sigma": 0.16783271358731355,
+          "no_mask": 0,
+          "median_ms": 730.6155720000049,
+          "mean_iou_95": [
+            0.6262171390392426,
+            0.8223233797654178
+          ]
+        },
+        "trash_rubber": {
+          "objects": 6,
+          "groups": 2,
+          "mean_iou": 0.899845182451665,
+          "median_area_ratio": 0.9583518452944024,
+          "area_log_sigma": 0.06083229152228044,
+          "no_mask": 0,
+          "median_ms": 768.2530304999773,
+          "mean_iou_95": [
+            0.867006942004873,
+            0.932683422898457
+          ]
+        },
+        "trash_wood": {
+          "objects": 16,
+          "groups": 3,
+          "mean_iou": 0.74581957655135,
+          "median_area_ratio": 0.914729833161119,
+          "area_log_sigma": 0.16806759468484558,
+          "no_mask": 0,
+          "median_ms": 736.8003395000073,
+          "mean_iou_95": [
+            0.5479707900318807,
+            0.8210961641078406
+          ]
+        }
+      }
+    }
+  }
+}

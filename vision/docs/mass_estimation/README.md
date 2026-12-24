@@ -65,6 +65,23 @@ a CPU, and writes `runs/masks/summary.json`. Do not run it on the test
 split. Annotated boxes are better than detected ones, so these results
 are an upper bound for the full system.
 
+### Result on 300 validation objects (26 groups)
+
+| Method | Mean IoU (95 % interval by group) | Median area ratio | Spread (log) | No mask |
+|---|---|---|---|---|
+| Box | 0.576 (0.498 to 0.643) | 1.59 | 0.22 | 0 |
+| GrabCut | 0.376 (0.292 to 0.464) | 0.46 | 0.95 | 35 |
+| MobileSAM | 0.718 (0.663 to 0.769) | 0.91 | 0.20 | 0 |
+
+MobileSAM is the default choice for now. In a visual check of 12
+objects, GrabCut often locked onto the text overlaid on the video, which
+the project's own camera will not have, and several reference outlines
+were looser than the object. The spread of 0.20 therefore mixes
+annotation and segmentation error. It must be measured again on tank
+photos with manual masks. Full numbers: `mask_comparison_val.json`.
+
+Images: TrashCan 1.0 (Hong, Fulton and Sattar, 2020), JAMSTEC.
+
 ## Assumptions to verify with real data
 
 - The camera looks perpendicular to the port and to the tank floor.
