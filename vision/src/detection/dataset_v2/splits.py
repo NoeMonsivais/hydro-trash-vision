@@ -6,7 +6,7 @@ reviewed. This module does not assign final dataset partitions yet.
 """
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Literal
@@ -34,6 +34,7 @@ class GroupProfile:
 def build_group_profiles(
     images: Iterable[ImageRecord],
     annotations: Iterable[AnnotationRecord],
+    class_names: Sequence[str] = CLASS_NAMES,
 ) -> tuple[GroupProfile, ...]:
     """Build deterministic group profiles without assigning splits."""
     image_by_id = {}
@@ -102,7 +103,7 @@ def build_group_profiles(
                 "Acquisition group contains multiple sources"
             )
 
-        class_counts = [0] * len(CLASS_NAMES)
+        class_counts = [0] * len(class_names)
         unmapped_count = 0
         rejected_count = 0
 
@@ -147,6 +148,7 @@ class SplitPlan:
 def plan_trashcan_splits(
     profiles: Iterable[GroupProfile],
     seed: int = 42,
+    class_names: Sequence[str] = CLASS_NAMES,
 ) -> SplitPlan:
     """Plan group-disjoint TrashCan splits with coverage diagnostics."""
     if type(seed) is not int:
@@ -196,7 +198,7 @@ def plan_trashcan_splits(
         known_images.update(profile.image_ids)
 
         if (
-            len(profile.candidate_class_counts) != len(CLASS_NAMES)
+            len(profile.candidate_class_counts) != len(class_names)
             or any(
                 type(count) is not int or count < 0
                 for count in profile.candidate_class_counts
@@ -269,7 +271,7 @@ def plan_trashcan_splits(
         sizes[chosen] += len(profile.image_ids)
 
     class_group_counts = [
-        [0] * len(CLASS_NAMES)
+        [0] * len(class_names)
         for _ in SPLITS
     ]
 
@@ -286,7 +288,7 @@ def plan_trashcan_splits(
 
     warnings = []
 
-    for class_id, class_name in enumerate(CLASS_NAMES):
+    for class_id, class_name in enumerate(class_names):
         support = sum(
             row[class_id]
             for row in class_group_counts
@@ -341,6 +343,7 @@ class ClassCoverageTarget:
 
 def candidate_coverage_targets(
     plan: SplitPlan,
+    class_names: Sequence[str] = CLASS_NAMES,
 ) -> tuple[ClassCoverageTarget, ...]:
     """Derive necessary group-count targets, not joint feasibility."""
     if not isinstance(plan, SplitPlan):
@@ -351,7 +354,7 @@ def candidate_coverage_targets(
     if (
         len(counts) != len(SPLITS)
         or any(
-            len(row) != len(CLASS_NAMES)
+            len(row) != len(class_names)
             or any(type(value) is not int or value < 0 for value in row)
             for row in counts
         )
@@ -360,7 +363,7 @@ def candidate_coverage_targets(
 
     targets = []
 
-    for class_id, class_name in enumerate(CLASS_NAMES):
+    for class_id, class_name in enumerate(class_names):
         support = sum(row[class_id] for row in counts)
 
         if support >= 5:
@@ -386,6 +389,7 @@ def refine_trashcan_splits(
     profiles: Iterable[GroupProfile],
     seed: int = 42,
     max_moves: int = 100,
+    class_names: Sequence[str] = CLASS_NAMES,
 ) -> SplitPlan:
     """Improve a provisional plan through deterministic whole-group changes.
 
@@ -400,12 +404,14 @@ def refine_trashcan_splits(
         raise ValueError("max_moves must be non-negative")
 
     groups = tuple(profiles)
-    baseline = plan_trashcan_splits(groups, seed=seed)
-    coverage_targets = candidate_coverage_targets(baseline)
+    baseline = plan_trashcan_splits(
+        groups, seed=seed, class_names=class_names
+    )
+    coverage_targets = candidate_coverage_targets(baseline, class_names)
     minimums = tuple(
         target.minimum_group_counts for target in coverage_targets
     )
-    class_ids = range(len(CLASS_NAMES))
+    class_ids = range(len(class_names))
 
     assignments = {
         group_id: SPLITS.index(split)
@@ -413,8 +419,8 @@ def refine_trashcan_splits(
     }
     sizes = [0, 0, 0]
     group_counts = [0, 0, 0]
-    class_counts = [[0] * len(CLASS_NAMES) for _ in SPLITS]
-    annotation_counts = [[0] * len(CLASS_NAMES) for _ in SPLITS]
+    class_counts = [[0] * len(class_names) for _ in SPLITS]
+    annotation_counts = [[0] * len(class_names) for _ in SPLITS]
 
     def transfer(profile: GroupProfile, index: int, sign: int) -> None:
         """Add (+1) or remove (-1) one group from a partition's totals."""

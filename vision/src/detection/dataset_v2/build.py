@@ -92,8 +92,8 @@ def select_plan(profiles):
     return best
 
 
-def build(source_root: Path, merges: Mapping[str, str]):
-    """Return final records, the frozen split, and the build report."""
+def load_records(source_root: Path, merges: Mapping[str, str]):
+    """Return grouped images, accepted annotations, and source hashes."""
     images, annotations = [], []
     fingerprints = {}
 
@@ -106,7 +106,12 @@ def build(source_root: Path, merges: Mapping[str, str]):
 
     check_image_sizes(images, source_root)
     images = merge_groups(images, merges)
-    annotations = apply_trashcan_policy(images, annotations)
+    return images, apply_trashcan_policy(images, annotations), fingerprints
+
+
+def build(source_root: Path, merges: Mapping[str, str]):
+    """Return final records, the frozen split, and the build report."""
+    images, annotations, fingerprints = load_records(source_root, merges)
     seed, plan = select_plan(build_group_profiles(images, annotations))
     images = assign_final_splits(images, annotations, plan.assignments)
 

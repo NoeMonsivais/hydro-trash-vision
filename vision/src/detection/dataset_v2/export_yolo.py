@@ -8,7 +8,7 @@ dataset usable after moving it to another machine.
 
 import shutil
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from vision.src.core.contracts import CLASS_NAMES
@@ -38,6 +38,7 @@ def _write(
     source_root: Path,
     images: list[ImageRecord],
     labels: dict[str, list[AnnotationRecord]],
+    class_names: Sequence[str],
 ) -> None:
     for split in EXPORT_SPLITS:
         (root / "images" / split).mkdir(parents=True)
@@ -56,7 +57,7 @@ def _write(
         )
 
     names = "\n".join(
-        f"  {index}: {name}" for index, name in enumerate(CLASS_NAMES)
+        f"  {index}: {name}" for index, name in enumerate(class_names)
     )
     (root / "data.yaml").write_text(
         "train: images/train\nval: images/val\ntest: images/test\n"
@@ -102,6 +103,7 @@ def export_yolo(
     annotations: Iterable[AnnotationRecord],
     source_root: Path,
     output_dir: Path,
+    class_names: Sequence[str] = CLASS_NAMES,
 ) -> dict[str, dict[str, int]]:
     """Export non-quarantined images and return per-split totals."""
     source_root, output_dir = Path(source_root), Path(output_dir)
@@ -135,7 +137,7 @@ def export_yolo(
 
     temporary.mkdir(parents=True)
     try:
-        _write(temporary, source_root, exported, labels)
+        _write(temporary, source_root, exported, labels, class_names)
         _verify(temporary, exported, labels)
         temporary.rename(output_dir)
     except BaseException:
