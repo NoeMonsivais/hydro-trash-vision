@@ -25,6 +25,32 @@ RUIE/UIQS/<A|B|C|D|E>/<file>  <- no reference
 | EUVP-underwater_dark | 5550 | 14.93 ± 2.12 | 0.6768 ± 0.1042 |
 | **Overall (paired)** | 12325 | 14.81 ± 2.39 | 0.6389 ± 0.1073 |
 
+## Paired restoration comparison on UIEB
+
+All methods scored on the same 89 test images at 256x256, with
+`python -m vision.src.restoration.compare_restoration --sources UIEB --split test`.
+This replaces the unpaired classical vs. CNN comparison below for UIEB.
+
+| Method | PSNR vs reference | SSIM vs reference | Gain over input (dB, 95% CI) | Images improved |
+|---|---|---|---|---|
+| Unprocessed input | 16.74 ± 4.12 | 0.7538 ± 0.1376 | - | - |
+| Classical (UDCP) | 14.40 ± 2.88 | 0.7108 ± 0.1301 | -2.34 (-3.25 to -1.47) | 25% |
+| Ajith et al. 2024 (reimplemented) | 16.72 ± 2.60 | 0.7105 ± 0.0967 | -0.02 (-1.00 to +0.94) | 54% |
+| CNN simple | 18.95 ± 3.41 | 0.8271 ± 0.1065 | +2.21 (+1.58 to +2.81) | 81% |
+
+- The unprocessed input is the baseline every method must beat. The
+  classical pipeline lowers PSNR and SSIM on average.
+- Ajith et al. (ICMIP 2024) report PSNR 27.5-30.6 dB, SSIM 0.919 and MSE
+  55.75 on TrashCan, which has no clean references. Their text defines SSIM
+  as similarity "to the original image", so those figures measure how little
+  the image changed. Returning the input unchanged would score SSIM 1.0. They
+  must not be compared with the PSNR/SSIM vs reference reported here.
+- Their code is not public. `reference_method.py` is a reimplementation; the
+  parameters the paper omits are listed in that file.
+- Known CNN failure: on 312 TrashCan frames resized to 256x256, 19% came out
+  over 20 levels bluer than the input (blue mean minus red/green mean).
+  UIEB scores do not show it, so TrashCan frames need a separate check.
+
 ## Deep learning restoration (CNN simple) — Full-reference metrics (PSNR / SSIM)
 
 Evaluated on the `test` split only (never train/val), from a

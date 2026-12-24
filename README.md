@@ -196,11 +196,19 @@ whereas the CNN was evaluated on its held-out test split of 1,233
 images, which were not used during training. A rigorous paired
 comparison would require evaluating both methods on the same images.
 
-Based on the available experimental evidence, Block A restoration
-is considered closed with the classical baseline and the CNN.
-Domain-specific architectures (UWCNN/WaterNet) were not pursued
-further, although additional validation may be warranted under
-real deployment conditions.
+On the 89 UIEB test images, a paired comparison at 256x256 gives:
+
+| Method | PSNR | SSIM |
+|---|---|---|
+| Unprocessed input | 16.74 | 0.7538 |
+| Classical (UDCP) | 14.40 | 0.7108 |
+| Ajith et al. 2024 (reimplemented) | 16.72 | 0.7105 |
+| CNN simple | 18.95 | 0.8271 |
+
+Block A was reopened: the CNN still trails recent models on UIEB and adds a
+blue cast to some deep-sea frames. A color-aware U-Net
+(`vision/src/restoration/color_unet.py`) is being evaluated. Details are in
+`vision/docs/metrics_log.md`.
 
 ### Classical baseline — No-reference metrics (UIQM / UCIQE)
 
@@ -311,6 +319,15 @@ Evaluate the trained CNN on the held-out test split:
 
 ```bash
 python vision/src/restoration/evaluate_deep_model.py
+```
+
+Train the color-aware U-Net, then compare every method on the same images
+(add `--smoke` to the first command for a quick check):
+
+```bash
+python -m vision.src.restoration.train_color_unet --sources UIEB
+python -m vision.src.restoration.compare_restoration --sources UIEB \
+  --checkpoint color_unet=vision/checkpoints/restoration_v2/color_unet_uieb_seed0/best.pt
 ```
 
 For Block B (detection), place TrashCan, RiSID, and WPBB under
