@@ -1,0 +1,78 @@
+{
+  "seed": 61,
+  "warnings": [],
+  "images": {
+    "test": 1094,
+    "train": 5180,
+    "val": 938
+  },
+  "annotations_per_type": {
+    "train": {
+      "trash_bag": 631,
+      "trash_bottle": 82,
+      "trash_can": 321,
+      "trash_container": 357,
+      "other_trash": 2891,
+      "rov": 2299
+    },
+    "val": {
+      "trash_bag": 142,
+      "trash_bottle": 17,
+      "trash_can": 70,
+      "trash_container": 75,
+      "other_trash": 694,
+      "rov": 525
+    },
+    "test": {
+      "trash_bag": 135,
+      "trash_bottle": 27,
+      "trash_can": 68,
+      "trash_container": 78,
+      "other_trash": 625,
+      "rov": 492
+    }
+  },
+  "groups_per_type": {
+    "train": {
+      "trash_bag": 23,
+      "trash_bottle": 3,
+      "trash_can": 14,
+      "trash_container": 8,
+      "other_trash": 75,
+      "rov": 60
+    },
+    "val": {
+      "trash_bag": 7,
+      "trash_bottle": 2,
+      "trash_can": 4,
+      "trash_container": 5,
+      "other_trash": 5,
+      "rov": 10
+    },
+    "test": {
+      "trash_bag": 5,
+      "trash_bottle": 2,
+      "trash_can": 3,
+      "trash_container": 2,
+      "other_trash": 16,
+      "rov": 12
+    }
+  },
+  "export": {
+    "train": {
+      "images": 5180,
+      "negative_images": 594,
+      "annotations": 6581
+    },
+    "val": {
+      "images": 938,
+      "negative_images": 130,
+      "annotations": 1523
+    },
+    "test": {
+      "images": 1094,
+      "negative_images": 127,
+      "annotations": 1425
+    }
+  }
+}

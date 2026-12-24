@@ -126,3 +126,28 @@ Before training, verify:
 7. Run controlled detection experiments. Advance to segmentation and tracking based on evidence while preserving the physical mass objective.
 
 The v2 design is an incremental change to data preparation, not a replacement for the existing inference pipeline. It provides a path to more defensible evaluation without claiming that improved data alone will solve all detection or mass-estimation limitations.
+
+## Object-type dataset (main detector)
+
+The mass model needs the object type: `trash_plastic` mixes bags,
+bottles, and containers, whose mass per area differs. The main detector
+therefore uses six classes: bag, bottle, can, container, other trash,
+and rov. Classes were fixed before training any model on them.
+
+- Boxes come from the material annotations. The type annotations lack
+  208 of them, which are kept as `other_trash`.
+- Groups are the same dives as in v2. The split is new, balanced by type
+  and by images without trash. It was chosen from label counts only.
+- Validation bottles rise from 3 to 17 and cans from 17 to 70. Bottles
+  appear in only 7 groups, so their AP remains unreliable.
+- `other_trash` includes objects the annotators could not identify, and
+  a visual check found some cans, bags, and containers among them. This
+  label noise limits the achievable precision of the named types.
+- The material detector must use the same split (`--labels material`)
+  and be compared through class-agnostic trash detection, not mAP.
+- `CLASS_NAMES` and the YOLO adapter still expect material classes. They
+  must change before this detector is connected to the pipeline.
+
+```bash
+python -m vision.src.detection.dataset_v2.build_types --write
+```

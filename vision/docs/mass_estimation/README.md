@@ -80,6 +80,11 @@ were looser than the object. The spread of 0.20 therefore mixes
 annotation and segmentation error. It must be measured again on tank
 photos with manual masks. Full numbers: `mask_comparison_val.json`.
 
+These 300 objects come from the validation split of dataset v2. The
+object-type dataset (`detection_types_split.json`) uses another split,
+so some may fall in its test split. Exclude them from any final mask
+test; `evaluate_masks --limit 300 --seed 0` lists them in `objects.csv`.
+
 Images: TrashCan 1.0 (Hong, Fulton and Sattar, 2020), JAMSTEC.
 
 ## Assumptions to verify with real data
