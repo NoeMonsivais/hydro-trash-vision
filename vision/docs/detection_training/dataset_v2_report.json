@@ -1,0 +1,69 @@
+{
+  "seed": 42,
+  "warnings": [],
+  "clip_tolerance_px": 1.01,
+  "groups": 149,
+  "images": {
+    "test": 1126,
+    "train": 5004,
+    "val": 1082
+  },
+  "annotation_outcomes": {
+    "clipped: boundary excess of about one pixel": 3074,
+    "rejected: exact duplicate annotation": 2,
+    "rejected: excluded biological category": 2805,
+    "valid": 6455
+  },
+  "annotations_per_class": {
+    "train": {
+      "trash_etc": 1427,
+      "trash_fabric": 222,
+      "trash_fishing_gear": 146,
+      "trash_metal": 789,
+      "trash_paper": 128,
+      "trash_plastic": 1307,
+      "trash_rubber": 104,
+      "trash_wood": 235,
+      "rov": 2325
+    },
+    "val": {
+      "trash_etc": 305,
+      "trash_fabric": 47,
+      "trash_fishing_gear": 24,
+      "trash_metal": 170,
+      "trash_paper": 25,
+      "trash_plastic": 280,
+      "trash_rubber": 18,
+      "trash_wood": 55,
+      "rov": 497
+    },
+    "test": {
+      "trash_etc": 306,
+      "trash_fabric": 45,
+      "trash_fishing_gear": 26,
+      "trash_metal": 167,
+      "trash_paper": 40,
+      "trash_plastic": 277,
+      "trash_rubber": 20,
+      "trash_wood": 50,
+      "rov": 494
+    }
+  },
+  "export": {
+    "train": {
+      "images": 5004,
+      "negative_images": 675,
+      "annotations": 6683
+    },
+    "val": {
+      "images": 1082,
+      "negative_images": 32,
+      "annotations": 1421
+    },
+    "test": {
+      "images": 1126,
+      "negative_images": 144,
+      "annotations": 1425
+    }
+  }
+}
