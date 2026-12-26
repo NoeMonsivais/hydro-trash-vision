@@ -2,7 +2,11 @@
 
 Date: 2026-11-21
 
-Status: Proposed design; implementation and acceptance tests pending.
+Status: Dataset implemented for TrashCan; see
+[dataset_v2_report.json](dataset_v2_report.json). Training is pending.
+
+Update, 2026-12-25: the project now focuses on tests in a tank. RiSID is
+left out, so experiments E3 and E4 are no longer planned.
 
 ## 1. Purpose and scope
 
