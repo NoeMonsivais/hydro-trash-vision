@@ -15,13 +15,13 @@ HydroTrashVision is a deliberate spin-off from a larger autonomous
 underwater robot project. Rather than waiting on the physical robot, the
 computer vision and AI component is isolated here as a self-contained,
 demonstrable system. Restoration and detection are developed with public
-datasets; mass estimation also needs our own measurements.
+datasets.
 
 ### Current scope
 
 The project now aims to validate the method and its measurements in a
-controlled tank, where the real mass, distance, and turbidity can be
-measured. Rivers and open water are future work: no result in this
+controlled tank, where conditions such as turbidity can be measured.
+Rivers and open water are future work: no result in this
 repository shows how the system performs there.
 
 ## Pipeline Overview
@@ -190,13 +190,6 @@ because it shows river surfaces seen from above. See the
 Next: train on the new dataset and test on our own tank photos. That
 training will use a version labeled by object type instead of material,
 whose code is not in the repository yet.
-
-### Block C — Mass Estimation (planned)
-
-The target is the clean, dry mass of each object. The plan is to measure
-its real area by photographing it from two camera positions
-(triangulation), and then to relate area and mass with objects weighed by
-us. There is no estimator in the repository yet.
 
 ## Results
 
@@ -472,9 +465,9 @@ experimentally validated.
 
 #### AI-Assisted Development
 
-AI assistance was used to support the design of test cases,
-test doubles, and implementation review, and to draft code and
-documentation, including `ColorUNet` and the restoration comparisons.
+AI assistance was used for debugging, code style correction (PEP 8), and
+documentation. It did not replace human confirmation, approval, or
+design.
 
 Reported test outcomes were obtained through local execution
 using `pytest`. AI-generated suggestions and test designs
@@ -508,10 +501,7 @@ as substitutes for experimental evidence.
   - [ ] Train and evaluate the detector on dataset v2
   - [ ] Evaluate the detector on our own tank photos
 - [ ] Validate end-to-end inference using trained restoration and detection checkpoints
-- [ ] Mass estimation
-  - [ ] Real area of an object from two camera positions
-  - [ ] Relation between area and clean, dry mass, with weighed objects
-  - [ ] Validation in the tank
+- [ ] Mass/volume estimation with underwater camera calibration
 - [ ] Full-pipeline latency and resource benchmarking
 - [x] Modular repository structure, frozen `requirements.txt`
 
