@@ -465,9 +465,10 @@ experimentally validated.
 
 #### AI-Assisted Development
 
-AI assistance was used for debugging, code style correction (PEP 8), and
-documentation. It did not replace human confirmation, approval, or
-design.
+AI assistance was used for code drafting, debugging, code style
+correction (PEP 8), and documentation. It did not replace human
+confirmation or approval: all design decisions were reviewed and approved
+by the author.
 
 Reported test outcomes were obtained through local execution
 using `pytest`. AI-generated suggestions and test designs
