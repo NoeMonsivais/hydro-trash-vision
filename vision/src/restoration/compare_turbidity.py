@@ -16,6 +16,8 @@ import cv2
 import numpy as np
 from skimage.metrics import peak_signal_noise_ratio
 
+from vision.src.restoration.color_unet import trained_models
+from vision.src.restoration.color_unet import trained_models
 from vision.src.restoration.dataset import DATA_ROOT
 from vision.src.restoration.inference import ClassicalRestorer, CNNRestorer
 from vision.src.restoration.paper_method import restore_paper_method
@@ -74,6 +76,10 @@ def main() -> None:
         "paper": restore_paper_method,
         "cnn": CNNRestorer().restore,
     }
+    for name, model in trained_models().items():
+        methods[name] = CNNRestorer(model=model).restore
+
+
     turbidity, turbid, clear = zip(*load_photos())
     turbidity = np.array(turbidity)
 

@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 from skimage.metrics import peak_signal_noise_ratio
 
+from vision.src.restoration.color_unet import trained_models
 from vision.src.restoration.dataset import DATASET_SOURCES, SPLITS_PATH
 from vision.src.restoration.inference import ClassicalRestorer, CNNRestorer
 from vision.src.restoration.paper_method import restore_paper_method
@@ -55,6 +56,10 @@ def main() -> None:
         "paper": restore_paper_method,
         "cnn": CNNRestorer().restore,
     }
+    for name, model in trained_models().items():
+        methods[name] = CNNRestorer(model=model).restore
+
+
     # The test photos are kept for the final table of the article.
     names = json.loads(SPLITS_PATH.read_text(encoding="utf-8"))["UIEB"]["val"]
     photos, references = zip(*(load_pair(name) for name in names))
