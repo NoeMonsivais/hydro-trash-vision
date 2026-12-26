@@ -30,15 +30,19 @@ CAMERAS = (1, 2, 3, 4)
 BANDS = ((0, 8), (8, 18), (18, 25))  # NTU; above 25 almost nothing is visible
 
 
-def read_photo(scene: int, camera: int, stage: int) -> np.ndarray:
+def read_photo(
+    scene: int, camera: int, stage: int, size: tuple[int, int]
+) -> np.ndarray:
     path = TUB / "images" / f"Exp{scene}_Cam{camera}_Stage{stage:02d}.jpg"
     image = cv2.imread(str(path))
     if image is None:
         raise FileNotFoundError(path)
-    return cv2.resize(image, (256, 256), interpolation=cv2.INTER_AREA)
+    return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
 
 
-def load_photos() -> list[tuple[float, np.ndarray, np.ndarray]]:
+def load_photos(
+    size: tuple[int, int] = (256, 256)
+) -> list[tuple[float, np.ndarray, np.ndarray]]:
     """Return the turbidity, turbid photo and clear photo of each pair."""
     with open(TUB / "av_turbidity.csv", encoding="utf-8") as file:
         ntu = {
@@ -49,11 +53,11 @@ def load_photos() -> list[tuple[float, np.ndarray, np.ndarray]]:
     photos = []
     for scene in SCENES:
         for camera in CAMERAS:
-            clear = read_photo(scene, camera, stage=1)
+            clear = read_photo(scene, camera, 1, size)
             for stage in range(2, 11):
                 turbidity = ntu[f"Exp{scene}", stage]
                 if turbidity < BANDS[-1][1]:
-                    turbid = read_photo(scene, camera, stage)
+                    turbid = read_photo(scene, camera, stage, size)
                     photos.append((turbidity, turbid, clear))
     return photos
 
