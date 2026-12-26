@@ -69,6 +69,11 @@ to arbitrary image resolutions and deployment conditions.
 
 ### Block A closure decision
 
+> **Update, 2026-12-25:** Block A is open again. On the same photos, this
+> CNN only ties with a published method, and it does not help in turbid
+> water. See [restoration_comparison.md](restoration_comparison.md). The
+> original decision is kept below as a record.
+
 Per the project's documented decision to escalate to a second deep
 learning architecture (UWCNN/WaterNet) only if the simple CNN proves
 insufficient: given the magnitude and consistency of this improvement,
@@ -265,6 +270,11 @@ preserving the documented treatment of truncated objects
 for future area-based mass estimation.
 
 ### Block B architecture selection and remaining validation
+
+> **Update, 2026-12-25:** the project now focuses on tests in a tank, and
+> the detector will be trained again on dataset v2, which leaves RiSID
+> out. See the [audit](detection_training/dataset_v2_audit.md). The text
+> below is kept as a record of the first experiment.
 
 YOLOv8s is selected as the detection architecture based
 on its superior mAP50 and mAP50-95 results.

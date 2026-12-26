@@ -1,8 +1,8 @@
 # HydroTrashVision
 
-Modular computer vision and AI pipeline for restoring underwater and river
-imagery, detecting aquatic debris, and developing physically calibrated
-mass estimation capabilities.
+Modular computer vision and AI pipeline for restoring underwater imagery,
+detecting submerged debris, and developing physically calibrated mass
+estimation capabilities.
 
 ## Problem & Motivation
 
@@ -14,11 +14,19 @@ UN Sustainable Development Goals (clean water, life below water).
 HydroTrashVision is a deliberate spin-off from a larger autonomous
 underwater robot project. Rather than waiting on the physical robot, the
 computer vision and AI component is isolated here as a self-contained,
-demonstrable system — buildable and testable with public datasets alone.
+demonstrable system. Restoration and detection are developed with public
+datasets.
+
+### Current scope
+
+The project now aims to validate the method and its measurements in a
+controlled tank, where conditions such as turbidity can be measured.
+Rivers and open water are future work: no result in this
+repository shows how the system performs there.
 
 ## Pipeline Overview
 
-The target pipeline processes underwater or river imagery through three
+The target pipeline processes underwater imagery through three
 coordinated stages:
 
 1. **Image restoration (Block A)** — optional enhancement of underwater
@@ -49,19 +57,21 @@ graph LR
     B --> C[Block C: Mass/Volume Est.]
 ```
 
-**Current status:** Block A restoration algorithms have been implemented
-and experimentally evaluated, and classical/CNN inference adapters are
-available. Block B training and architecture comparison are complete,
-with YOLOv8s selected as the current detection baseline; its inference
-adapter and real-model pipeline integration remain pending.
+**Current status (2026-12-25):**
 
-The modular coordinator and restoration adapters have passed 134
-combined contract, unit, and integration test cases. These tests
-primarily validate interfaces and deterministic behavior, not the
-end-to-end performance of the trained models.
+- **Block A** was closed with the first CNN and is open again. On UIEB
+  that CNN only ties with our version of a published method, so a second
+  network, `ColorUNet`, was added. Its training for turbid water is in
+  progress.
+- **Block B** has a first detector, YOLOv8s, and its inference adapter.
+  Its dataset was rebuilt so that no video group is in more than one
+  split. There are no results on the new dataset yet.
+- **Block C** (mass) and **Block D** (full-pipeline benchmarking) are
+  pending.
 
-Block C physical mass estimation and Block D full-pipeline benchmarking
-remain pending.
+The repository has 667 automated tests. They validate interfaces, data
+preparation, and deterministic behavior, not the end-to-end performance
+of the trained models.
 
 ## Architecture
 
@@ -105,17 +115,20 @@ Two concrete restoration adapters are currently available:
 
 - `ClassicalRestorer` — reuses the existing classical restoration
   pipeline without duplicating its algorithms.
-- `CNNRestorer` — loads a CNN model, converts BGR images into normalized
-  RGB tensors, performs gradient-free inference, and converts outputs
+- `CNNRestorer` — loads a restoration network (the first CNN by
+  default, or `ColorUNet`), converts BGR images into normalized RGB
+  tensors, performs gradient-free inference, and converts outputs
   back into BGR `uint8` images.
 
 The CNN adapter preserves image geometry by applying edge padding
 to the next multiple of eight and cropping the restored output back
 to its original dimensions.
 
-The CNN was trained using 256 x 256 images. Although the adapter
-supports other input dimensions, restoration quality at arbitrary
-resolutions has not yet been experimentally validated.
+The networks were trained with 256 x 256 images. Run directly on larger
+photos of turbid water, `ColorUNet` restores less.
+`vision/src/restoration/full_size.py` runs the network at 256 x 256 and
+transfers its change to the full photo, which keeps the improvement up to
+1920 x 1080 (see Results). It is not connected to the coordinator yet.
 
 #### Integration Status
 
@@ -123,10 +136,10 @@ The coordinator and restoration adapters have been validated using
 deterministic test doubles, including simulated detection and mass
 estimation components.
 
-A concrete YOLOv8s inference adapter and a physically calibrated
-mass estimator are not yet integrated. Therefore, the current
-implementation should not be considered a fully validated
-end-to-end inference system.
+The YOLOv8s adapter (`vision/src/detection/inference.py`) has also run
+in the coordinator with its real checkpoint, as a functional check.
+There is no calibrated mass estimator yet, so the current implementation
+should not be considered a fully validated end-to-end inference system.
 
 ### Block A — Image Restoration
 
@@ -135,26 +148,75 @@ end-to-end inference system.
 2. `clahe_per_channel` — local contrast enhancement in LAB space
 3. `underwater_dark_channel_prior` — haze/turbidity removal, with a guided filter refining the transmission map
 
-**Deep learning** (CNN completed; optional extensions listed below):
-1. Simple CNN encoder-decoder — complete, trained (50 epochs), evaluated.
-   Substantial and consistent improvement over classical baseline (see Results).
-2. Domain-specific architecture (UWCNN or WaterNet) — optional extension,
-   not required for Block A closure; may be pursued as capacity allows.
-3. GAN (FUnIE-GAN) — deprioritized given (1) already meets the comparison
-   objective; literature reports texture artifacts in GAN-based methods
-   relative to CNN hybrids.
+**Deep learning:**
+1. Simple CNN encoder-decoder — trained (50 epochs) and evaluated. It
+   improves on the classical baseline on sea photos, but not in turbid
+   water.
+2. `ColorUNet` (`color_unet.py`) — predicts what to change instead of
+   drawing the whole photo again: one color change for all of it, plus a
+   correction for each pixel. It has 0.9 M parameters, half of the CNN.
+   Final training in progress.
+3. UWCNN, WaterNet, and FUnIE-GAN are not planned.
+
+**Fair comparison between methods** (each one is a program that prints a
+table):
+- `paper_method.py` — the enhancement method of
+  [Ajith et al. (2024)](https://doi.org/10.1145/3665026.3665034), rebuilt
+  from its text because its code is not published.
+- `compare_equal_change.py` — scores every method on UIEB, complete and
+  weakened (`strength.py`) until all change the photo by the same amount.
+- `compare_turbidity.py` — scores them on real tank photos as the water
+  gets more turbid.
+- `compare_photo_size.py` — compares two ways of restoring large photos.
+
+The method and its limits are explained in
+[`vision/docs/restoration_comparison.md`](vision/docs/restoration_comparison.md).
 
 ### Block B — Object Detection
 
-Two detection architectures are being evaluated: YOLOv8s and YOLO26s, using a unified nine-class dataset built from TrashCan-Material, RiSID, and WPBB.
+**First experiment:** YOLOv8s and YOLO26s (small variants, 70 epochs) were
+compared on a nine-class dataset built from TrashCan-Material, RiSID, and
+WPBB, with weighted oversampling against class imbalance. YOLOv8s was
+better and is the current baseline.
 
-The initial training experiment compared both small (`s`) model variants over 70 epochs. Weighted oversampling was used to mitigate class imbalance.
+**Dataset v2:** an audit found that 127 of the 133 TrashCan video groups
+used for validation were also used for training, so the first results do
+not show how the detector performs on new videos. The new dataset uses
+only TrashCan and never puts one group in two splits. RiSID is left out
+because it shows river surfaces seen from above. See the
+[audit](vision/docs/detection_training/dataset_v2_audit.md) and the
+[design](vision/docs/detection_training/dataset_v2_design.md).
 
-YOLOv8s achieved the best overall detection metrics and has been selected as the current baseline for further development.
-
-Block B remains under active development. Additional evaluation will focus on the low recall of `trash_plastic`, dataset-source differences, object scale, and potential model improvements.
+Next: train on the new dataset and test on our own tank photos. That
+training will use a version labeled by object type instead of material,
+whose code is not in the repository yet.
 
 ## Results
+
+### Restoration methods on the same photos
+
+Mean PSNR in dB against the clean reference; higher is better. These are
+**validation** photos, used while developing. The final figures will come
+from the test photos, which these programs do not read.
+
+| Method | Sea, complete | Sea, equal change | Tank, 0–8 NTU | Tank, 8–18 NTU | Tank, 18–25 NTU |
+|---|---:|---:|---:|---:|---:|
+| Untouched photo | 17.84 | 17.84 | 24.3 | 21.3 | 19.3 |
+| Classical | 13.84 | 18.33 | 23.8 | 21.8 | 19.3 |
+| Ajith et al. (our version) | 19.61 | 19.14 | 24.8 | 21.4 | 19.1 |
+| Simple CNN | 19.68 | 18.86 | 23.7 | 20.7 | 18.6 |
+| ColorUNet, sea photos | **24.71** | **19.71** | 24.7 | 21.6 | 19.1 |
+| ColorUNet, sea and tank photos (short trial) | 24.54 | 19.68 | **27.2** | **23.9** | **20.9** |
+
+Sea: 89 photos of UIEB. Tank: 112 photos of TUB, after matching the
+overall color of each one to its reference. NTU is the measured turbidity.
+
+- On sea photos, `ColorUNet` is above every other method in both columns.
+- In turbid water, training with sea photos alone helps little or
+  nothing. Adding tank photos is what makes the difference.
+- **The tank figures are preliminary.** Every TUB scene shares the same
+  tank and framing, and the network partly learned to rely on them. It is
+  being trained again with random crops to avoid it.
 
 ### Classical baseline — Full-reference metrics (PSNR / SSIM)
 
@@ -179,7 +241,7 @@ test split (n=1233, never seen during training).
 | EUVP-underwater_dark | 555 | 22.57 ± 3.84 | 0.9004 ± 0.0724 |
 | **Overall (test split)** | 1233 | 23.48 ± 3.74 | 0.8699 ± 0.0746 |
 
-### Classical vs. CNN comparison
+### Classical vs. simple CNN
 
 | Method | n | PSNR (mean ± std) | SSIM (mean ± std) |
 |---|---|---|---|
@@ -196,11 +258,8 @@ whereas the CNN was evaluated on its held-out test split of 1,233
 images, which were not used during training. A rigorous paired
 comparison would require evaluating both methods on the same images.
 
-Based on the available experimental evidence, Block A restoration
-is considered closed with the classical baseline and the CNN.
-Domain-specific architectures (UWCNN/WaterNet) were not pursued
-further, although additional validation may be warranted under
-real deployment conditions.
+The table at the start of Results does compare every method on the same
+photos.
 
 ### Classical baseline — No-reference metrics (UIQM / UCIQE)
 
@@ -223,11 +282,13 @@ YOLOv8s and YOLO26s were trained for 70 epochs on the unified nine-class detecti
 
 YOLOv8s outperformed YOLO26s on both reported metrics and was selected as the current detection baseline.
 
+These figures come from the first dataset, where most validation videos were also in training. They compare the two models, but they do not show how either performs on new videos.
+
 However, the initial evaluation revealed a significant limitation in the detection of `trash_plastic`, despite this class representing approximately 59% of all annotated instances.
 
 The diagnostic investigation identified a high proportion of missed plastic detections, particularly associated with small objects and the elevated river-surface imagery in RiSID.
 
-These findings motivate further evaluation and targeted improvements before considering Block B complete. Detailed results and diagnostic findings are documented in `vision/docs/metrics_log.md`.
+These findings, together with the audit, led to dataset v2. Detailed results and diagnostic findings are documented in `vision/docs/metrics_log.md`.
 
 ### Known limitations (documented with evidence, see `vision/docs/metrics_log.md`)
 
@@ -246,6 +307,14 @@ These findings motivate further evaluation and targeted improvements before cons
 Both restoration artifacts motivate the move to deep learning; the UIQM
 finding is a metric-reliability caveat, not a restoration defect.
 
+**Restoration networks (Block A):**
+
+- All the turbid photos come from one tank, clouded with oat milk. River
+  sediment scatters light differently, so the results must be repeated in
+  our own tank.
+- Better PSNR has not been shown to improve detection or mass estimation.
+  That will be measured separately.
+
 **Detection limitations (Block B):**
 
 - `trash_plastic` exhibited low detection performance (AP = 0.2513) despite being the most represented class in the training datasets.
@@ -253,18 +322,17 @@ finding is a metric-reliability caveat, not a restoration defect.
 - Plastic objects have substantially smaller median bounding-box areas than other classes, and a large proportion originate from RiSID's elevated river-surface imagery.
 - The extent to which these limitations affect close-range underwater detection remains to be experimentally verified.
 
-Further evaluation is planned before determining whether changes to training, data sampling, input resolution, or model architecture are justified.
-
 ## Datasets Used
 
 | Dataset | Role | Size | License / Attribution |
 |---|---|---|---|
 | [UIEB](https://li-chongyi.github.io/proj_benchmark.html) | Block A, PSNR/SSIM | 890 pairs | Academic use |
 | [EUVP](http://irvlab.cs.umn.edu/resources/euvp-dataset) | Block A, PSNR/SSIM | 12,000+ pairs | Academic use |
+| [TUB](https://huggingface.co/datasets/vapaau/TUB) | Block A, turbid water | 33 tank scenes, 4 cameras, 10 turbidity levels | CC BY 4.0 (Aalborg University) — requires attribution |
 | [RUIE](https://github.com/dlut-dimt/Realworld-Underwater-Image-Enhancement-RUIE-Benchmark) | Block A, no-reference eval | ~3,930 images | Academic / non-commercial use |
-| [RiSID](https://doi.org/10.5281/zenodo.15533743) | Block B, detection | — | CC BY 4.0 (Kataoka, Yoshida & Yamamoto, 2025) — requires attribution |
+| [RiSID](https://doi.org/10.5281/zenodo.15533743) | Block B, first experiment only | — | CC BY 4.0 (Kataoka, Yoshida & Yamamoto, 2025) — requires attribution |
 | [TrashCan](https://conservancy.umn.edu/handle/11299/214865) | Block B, detection | 6,008 train / 1,204 val images (Material version) | Free for academic/research use; JAMSTEC permission required for commercial use (Hong, Fulton & Sattar, 2020) |
-| [WPBB](https://github.com/fedezocco/MoreEffEffDetsAndWPBB-TensorFlow/tree/main/WPBB_dataset) | Block B, detection | 900 images (720 train / 180 val) | No explicit license published; released publicly by Van (2022) alongside the associated paper |
+| [WPBB](https://github.com/fedezocco/MoreEffEffDetsAndWPBB-TensorFlow/tree/main/WPBB_dataset) | Block B, first experiment only | 900 images (720 train / 180 val) | No explicit license published; released publicly by Van (2022) alongside the associated paper |
 
 Datasets are not included in this repository due to size and licensing;
 see `vision/data/public_datasets/` structure below for how to place them
@@ -290,6 +358,7 @@ Place the datasets under `vision/data/public_datasets/` following this structure
 UIEB/raw-890/, UIEB/reference-890/
 EUVP/Paired/<scene>/trainA/, trainB/   (scenes: underwater_imagenet, underwater_scenes, underwater_dark)
 RUIE/UIQS/<A-E>/
+TUB/images/, TUB/av_turbidity.csv
 ```
 
 Run the classical baseline evaluation:
@@ -298,7 +367,9 @@ Run the classical baseline evaluation:
 python vision/src/restoration/evaluate_restoration.py
 ```
 
-Generates `vision/docs/metrics_log.md` with PSNR/SSIM and UIQM/UCIQE results.
+Writes `vision/docs/metrics_log.md` with PSNR/SSIM and UIQM/UCIQE results.
+It replaces the whole file, including the CNN and detection sections that
+were added by hand, so restore those from Git afterwards.
 
 Generate the train/val/test split and train the CNN baseline:
 
@@ -313,9 +384,23 @@ Evaluate the trained CNN on the held-out test split:
 python vision/src/restoration/evaluate_deep_model.py
 ```
 
-For Block B (detection), place TrashCan, RiSID, and WPBB under
-`vision/data/public_datasets/`, then convert annotations to a unified
-YOLO-format dataset:
+Compare the restoration methods on the same photos:
+
+```bash
+python -m vision.src.restoration.compare_equal_change
+python -m vision.src.restoration.compare_turbidity
+python -m vision.src.restoration.compare_photo_size
+```
+
+They need the weights of the CNN in `vision/checkpoints/restoration_cnn/`
+and those of `ColorUNet` in `vision/checkpoints/color_unet/`. Weights are
+not included, and the training program of `ColorUNet` will be added once
+its recipe is final. The download command for TUB and the expected output
+are in `vision/docs/restoration_comparison.md`.
+
+For the first Block B experiment (detection), place TrashCan, RiSID, and
+WPBB under `vision/data/public_datasets/`, then convert annotations to a
+unified YOLO-format dataset:
 
 ```bash
 python vision/src/detection/convert_annotations.py
@@ -328,6 +413,13 @@ fraction of data, 2 epochs):
 python vision/src/detection/train_yolo.py
 ```
 
+Build dataset v2 from TrashCan (without `--write` it only prints the
+report):
+
+```bash
+python -m vision.src.detection.dataset_v2.build --write
+```
+
 The initial full training experiment was performed on Kaggle with GPU acceleration, using both small (`s`) model variants for 70 epochs.
 
 The repository keeps `SMOKE_TEST=True` as the safe default. Reproducing the full training experiment requires explicitly disabling smoke-test mode in the training environment and configuring the dataset paths and GPU resources.
@@ -338,37 +430,26 @@ Full experiment results and known limitations are documented in `vision/docs/met
 
 ### Testing and Validation
 
-The modular inference architecture is validated through automated
-tests using `pytest`.
-
-The current test suites cover shared data contracts, pipeline
-coordination, restoration inference adapters, and integration
-behavior using deterministic test doubles.
-
-Run the combined validation suites from the repository root:
+The code is validated through automated tests using `pytest`. Run all of
+them from the repository root; they need no dataset or trained weights:
 
 ```bash
-python -m pytest \
-  vision/tests/test_contracts.py \
-  vision/tests/test_pipeline.py \
-  vision/tests/test_restoration_inference.py \
-  -v
+python -m pytest -q vision/tests
 ```
 
-The latest verified local execution produced:
-
-| Test suite | Passed |
+| Area | Tests |
 |---|---:|
-| `test_contracts.py` | 76 |
-| `test_pipeline.py` | 20 |
-| `test_restoration_inference.py` | 38 |
-| **Total** | **134** |
+| Data contracts | 76 |
+| Pipeline coordinator | 20 |
+| Restoration: adapters, networks, and comparisons | 59 |
+| Detection adapter | 46 |
+| Dataset v2 | 466 |
+| **Total** | **667** |
 
 Validation environment:
 
-- Python 3.10.20
-- pytest 9.1.1
-- Local CPU-based test execution
+- Python 3.10
+- CPU only
 
 These tests validate data integrity, interface compatibility,
 restoration preprocessing, image geometry, checkpoint loading,
@@ -384,9 +465,10 @@ experimentally validated.
 
 #### AI-Assisted Development
 
-AI assistance was used to support the design of test cases,
-test doubles, and implementation review, with the objective
-of improving development efficiency and systematic validation.
+AI assistance was used for code drafting, debugging, code style
+correction (PEP 8), and documentation. It did not replace human
+confirmation or approval: all design decisions were reviewed and approved
+by the author.
 
 Reported test outcomes were obtained through local execution
 using `pytest`. AI-generated suggestions and test designs
@@ -396,23 +478,29 @@ as substitutes for experimental evidence.
 ## Project Status
 
 - [x] Classical restoration baseline implemented and formally measured
-- [x] Deep learning restoration (simple CNN encoder-decoder) — trained and evaluated; classical vs. CNN comparison complete
+- [x] Deep learning restoration (simple CNN encoder-decoder) trained and evaluated
+- [x] Restoration methods compared on the same photos, including a published one
+- [x] Second restoration network (`ColorUNet`) implemented
+  - [ ] Final training with sea and tank photos, three seeds
+  - [ ] Training program and recipe added to the repository
+  - [ ] Final figures on the test photos
+  - [ ] Effect of restoration on detection and mass estimation
+- [x] Restoration of photos larger than 256 x 256
 - [x] Shared inference data contracts implemented and validated
 - [x] Modular pipeline coordinator implemented through dependency injection
 - [x] Classical and CNN restoration inference adapters implemented
-- [x] Automated validation completed: 134 contract, unit, and integration test cases passed
-- [ ] (optional) Domain-specific restoration architecture (UWCNN/WaterNet) — stretch goal
-- [ ] Detection (YOLO26 vs. YOLOv8) on TrashCan/RiSID/WPBB
+- [x] Automated validation: 667 test cases passed
+- [ ] Detection
   - [x] Unified 9-class scheme defined and verified
   - [x] Annotation conversion to YOLO format (COCO + PASCAL VOC sources)
   - [x] Training script with weighted oversampling, verified via smoke test
   - [x] Initial full training run completed (70 epochs, YOLOv8s and YOLO26s)
   - [x] Initial architecture comparison completed; YOLOv8s selected as current baseline
-  - [ ] Implement and validate YOLOv8s inference adapter for the modular pipeline
+  - [x] YOLOv8s inference adapter for the modular pipeline
   - [x] Initial `trash_plastic` detection limitation diagnosed and documented
-  - [ ] Additional evaluation of plastic detection performance and dataset-source effects
-  - [ ] Investigate and validate potential improvements to the selected detector
-  - [ ] Evaluate detection performance on representative close-range underwater or river imagery
+  - [x] Dataset v2 built from TrashCan, with no video group in two splits
+  - [ ] Train and evaluate the detector on dataset v2
+  - [ ] Evaluate the detector on our own tank photos
 - [ ] Validate end-to-end inference using trained restoration and detection checkpoints
 - [ ] Mass/volume estimation with underwater camera calibration
 - [ ] Full-pipeline latency and resource benchmarking
