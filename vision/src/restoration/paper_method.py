@@ -2,14 +2,20 @@
 
 Stage 1 removes noise, stage 2 raises the contrast and stage 3 corrects the
 color. The authors did not publish code and the text leaves some values open.
-We set them in favor of the method, so that it competes at its best.
+There are two sets of them:
 
-Running this module on their six TrashCan frames compares the PSNR of our
-version with the one they published.
+TUNED      favors the method against clean photos. Every comparison uses it,
+           so that the method competes at its best.
+PUBLISHED  imitates the result they show in their Figure 2.
+
+Running this module on their six TrashCan frames compares PUBLISHED with
+their Table 1. We only get close to their final PSNR when it is computed with
+8-bit integers. They may have done so, but they have not confirmed it.
 """
 
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 import cv2
 import numpy as np
@@ -23,13 +29,24 @@ SIGMA_COLOR = 90
 SIGMA_SPACE = 65
 MAX_RED_GAIN = 1.5
 
-# Values left open: the text only says that the diameter goes from 3 to 7.
-# These were among the best of 129 combinations on 120 UIEB training photos.
-DIAMETER = 3
-RAYLEIGH_SCALE = 0.4
-CLAHE_CLIP_LIMIT = 0.5
 
-# PSNR against the original after stage 1 (their Table 1).
+class Settings(NamedTuple):
+    """Values left open: the text only says the diameter goes from 3 to 7."""
+
+    diameter: int
+    rayleigh_scale: float
+    stretch_range: bool  # spread the levels of each channel before the curve
+    clahe_clip_limit: float
+
+
+# Among the best of 129 combinations on 120 UIEB training photos.
+TUNED = Settings(3, 0.4, True, 0.5)
+
+# The closest of 2646 combinations to the can of their Figure 2.
+PUBLISHED = Settings(5, 0.29, False, 3.0)
+
+# PSNR against the original after stage 1 (their Table 1). The rows of frames
+# 105 and 112 seem to be exchanged there: ours match if they are swapped.
 PUBLISHED_STAGE1_PSNR = {
     "vid_000002_frame0000022": 37.92,
     "vid_000102_frame0000027": 34.19,
@@ -40,20 +57,28 @@ PUBLISHED_STAGE1_PSNR = {
 }
 
 
-def remove_noise(image: np.ndarray) -> np.ndarray:
+def remove_noise(
+    image: np.ndarray, settings: Settings = TUNED
+) -> np.ndarray:
     """Stage 1: smooth flat areas while keeping the edges."""
-    return cv2.bilateralFilter(image, DIAMETER, SIGMA_COLOR, SIGMA_SPACE)
+    return cv2.bilateralFilter(
+        image, settings.diameter, SIGMA_COLOR, SIGMA_SPACE
+    )
 
 
-def rayleigh_stretch(image: np.ndarray) -> np.ndarray:
-    """Stage 2: use the full range of each channel, favoring dark levels."""
+def rayleigh_stretch(
+    image: np.ndarray, settings: Settings = TUNED
+) -> np.ndarray:
+    """Stage 2: apply the Rayleigh curve to each channel."""
     stretched = np.empty_like(image)
 
     for channel in range(3):
         values = image[:, :, channel]
-        low, high = np.percentile(values, [1, 99])
+        low, high = 0, 255
+        if settings.stretch_range:
+            low, high = np.percentile(values, [1, 99])
         level = np.clip((values - low) / max(high - low, 1), 0, 0.999)
-        curve = RAYLEIGH_SCALE * np.sqrt(-2 * np.log(1 - level))
+        curve = settings.rayleigh_scale * np.sqrt(-2 * np.log(1 - level))
         stretched[:, :, channel] = np.clip(255 * curve, 0, 255)
 
     return stretched
@@ -67,11 +92,24 @@ def balance_color(image: np.ndarray) -> np.ndarray:
     return np.clip(image * gains, 0, 255).astype(np.uint8)
 
 
-def restore_paper_method(image: np.ndarray) -> np.ndarray:
+def restore_paper_method(
+    image: np.ndarray, settings: Settings = TUNED
+) -> np.ndarray:
     """Run the three stages on a BGR uint8 image."""
-    stretched = rayleigh_stretch(remove_noise(image))
-    contrasted = clahe_per_channel(stretched, CLAHE_CLIP_LIMIT)
+    stretched = rayleigh_stretch(remove_noise(image, settings), settings)
+    contrasted = clahe_per_channel(stretched, settings.clahe_clip_limit)
     return balance_color(contrasted)
+
+
+def psnr_8_bits(original: np.ndarray, restored: np.ndarray) -> float:
+    """PSNR as it comes out when uint8 images are subtracted directly.
+
+    An 8-bit integer starts again from 0 after 255, so the squared error of
+    a pixel never exceeds 255 and two very different images still get about
+    28 dB. It is here to explain their table, not to compare methods.
+    """
+    error = np.mean((original - restored) ** 2)
+    return float(10 * np.log10(255**2 / error))
 
 
 def main(frames_dir: Path) -> None:
@@ -81,17 +119,18 @@ def main(frames_dir: Path) -> None:
         if original is None:
             raise FileNotFoundError(f"{name}.jpg is not in {frames_dir}")
 
-        denoised = remove_noise(original)
-        final = restore_paper_method(original)
+        denoised = remove_noise(original, PUBLISHED)
+        final = restore_paper_method(original, PUBLISHED)
         rows.append([
             stage1_db,
             peak_signal_noise_ratio(original, denoised),
             PUBLISHED_PSNR[name],
+            psnr_8_bits(original, final),
             peak_signal_noise_ratio(original, final),
         ])
 
     print(f"{'':24} {'stage 1':>13} {'stage 3':>14}")
-    print(f"{'frame':24}" + "  paper   ours" * 2)
+    print(f"{'frame':24}  paper   ours  paper 8 bits   true")
     labels = [*PUBLISHED_STAGE1_PSNR, "mean"]
     for label, row in zip(labels, [*rows, np.mean(rows, axis=0)]):
         print(f"{label:24}" + "".join(f"{value:7.1f}" for value in row))

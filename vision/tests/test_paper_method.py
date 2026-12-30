@@ -3,7 +3,9 @@
 import numpy as np
 
 from vision.src.restoration.paper_method import (
+    PUBLISHED,
     balance_color,
+    psnr_8_bits,
     rayleigh_stretch,
     remove_noise,
     restore_paper_method,
@@ -34,3 +36,13 @@ def test_output_keeps_size_and_type():
     restored = restore_paper_method(image)
     assert restored.shape == image.shape
     assert restored.dtype == np.uint8
+
+
+def test_published_settings_do_not_stretch_the_range():
+    hazy = RNG.integers(100, 140, (64, 64, 3), dtype=np.uint8)
+    assert np.ptp(rayleigh_stretch(hazy, PUBLISHED)) < 40
+
+
+def test_8_bit_psnr_gives_noise_a_good_score():
+    photo, noise = RNG.integers(0, 256, (2, 64, 64, 3), dtype=np.uint8)
+    assert 27 < psnr_8_bits(photo, noise) < 29
