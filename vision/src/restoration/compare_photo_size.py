@@ -21,7 +21,7 @@ from vision.src.restoration.inference import CNNRestorer
 SIZES = ((480, 270), (960, 540), (1920, 1080))
 
 
-def main(name: str = "unet_tank") -> None:
+def main(name: str = "unet_tank0") -> None:
     restore = CNNRestorer(model=trained_models()[name]).restore
     ways = {
         "untouched": lambda photo: photo,

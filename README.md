@@ -57,19 +57,19 @@ graph LR
     B --> C[Block C: Mass/Volume Est.]
 ```
 
-**Current status (2026-12-25):**
+**Current status (2026-12-29):**
 
-- **Block A** was closed with the first CNN and is open again. On UIEB
-  that CNN only ties with our version of a published method, so a second
-  network, `ColorUNet`, was added. Its training for turbid water is in
-  progress.
+- **Block A** has its final network, `ColorUNet`, trained with sea photos
+  and random crops of tank photos. On test photos it is above our version
+  of a published method, both at sea and in turbid water. Its training
+  program is not in the repository yet.
 - **Block B** has a first detector, YOLOv8s, and its inference adapter.
   Its dataset was rebuilt so that no video group is in more than one
   split. There are no results on the new dataset yet.
 - **Block C** (mass) and **Block D** (full-pipeline benchmarking) are
   pending.
 
-The repository has 667 automated tests. They validate interfaces, data
+The repository has 668 automated tests. They validate interfaces, data
 preparation, and deterministic behavior, not the end-to-end performance
 of the trained models.
 
@@ -155,7 +155,7 @@ should not be considered a fully validated end-to-end inference system.
 2. `ColorUNet` (`color_unet.py`) — predicts what to change instead of
    drawing the whole photo again: one color change for all of it, plus a
    correction for each pixel. It has 0.9 M parameters, half of the CNN.
-   Final training in progress.
+   Trained three times, with half sea photos and half tank photos.
 3. UWCNN, WaterNet, and FUnIE-GAN are not planned.
 
 **Fair comparison between methods** (each one is a program that prints a
@@ -164,7 +164,8 @@ table):
   [Ajith et al. (2024)](https://doi.org/10.1145/3665026.3665034), rebuilt
   from its text because its code is not published.
 - `compare_equal_change.py` — scores every method on UIEB, complete and
-  weakened (`strength.py`) until all change the photo by the same amount.
+  weakened (`strength.py`) until all of them change each photo as
+  little as the mildest one does.
 - `compare_turbidity.py` — scores them on real tank photos as the water
   gets more turbid.
 - `compare_photo_size.py` — compares two ways of restoring large photos.
@@ -196,27 +197,31 @@ whose code is not in the repository yet.
 ### Restoration methods on the same photos
 
 Mean PSNR in dB against the clean reference; higher is better. These are
-**validation** photos, used while developing. The final figures will come
-from the test photos, which these programs do not read.
+**test** photos, measured with the training already closed.
 
 | Method | Sea, complete | Sea, equal change | Tank, 0–8 NTU | Tank, 8–18 NTU | Tank, 18–25 NTU |
 |---|---:|---:|---:|---:|---:|
-| Untouched photo | 17.84 | 17.84 | 24.3 | 21.3 | 19.3 |
-| Classical | 13.84 | 18.33 | 23.8 | 21.8 | 19.3 |
-| Ajith et al. (our version) | 19.61 | 19.14 | 24.8 | 21.4 | 19.1 |
-| Simple CNN | 19.68 | 18.86 | 23.7 | 20.7 | 18.6 |
-| ColorUNet, sea photos | **24.71** | **19.71** | 24.7 | 21.6 | 19.1 |
-| ColorUNet, sea and tank photos (short trial) | 24.54 | 19.68 | **27.2** | **23.9** | **20.9** |
+| Untouched photo | 16.7 | 16.7 | 26.3 | 21.6 | 19.6 |
+| Classical | 14.4 | 18.4 | 24.8 | 21.2 | 19.1 |
+| Ajith et al. (our version) | 19.3 | 19.9 | 26.3 | 21.5 | 19.5 |
+| Simple CNN, original training | 18.9 | 19.3 | 25.4 | 20.6 | 18.7 |
+| Simple CNN, final training | 20.0 | 20.0 | 28.9 | 23.3 | 20.4 |
+| ColorUNet, sea photos only | 24.1 | 22.1 | 26.4 | 21.5 | 19.3 |
+| **ColorUNet, final training** | **24.1** | **22.1** | **30.1** | **24.3** | **21.2** |
 
-Sea: 89 photos of UIEB. Tank: 112 photos of TUB, after matching the
-overall color of each one to its reference. NTU is the measured turbidity.
+Sea: 89 photos of UIEB. Tank: 200 photos of six TUB scenes, after matching
+the overall color of each one to its reference. NTU is the measured
+turbidity. The last three rows are the mean of three trainings.
 
-- On sea photos, `ColorUNet` is above every other method in both columns.
-- In turbid water, training with sea photos alone helps little or
-  nothing. Adding tank photos is what makes the difference.
-- **The tank figures are preliminary.** Every TUB scene shares the same
-  tank and framing, and the network partly learned to rely on them. It is
-  being trained again with random crops to avoid it.
+- **Against our version of Ajith et al.**, `ColorUNet` gains 2.8 dB in the
+  tank (95% interval: 2.3 to 3.4) and 4.8 dB at sea (4.0 to 5.7).
+- **Tank photos in the training** are what help in turbid water. Trained
+  only with sea photos, the same network leaves the tank as it was.
+- **The network matters too:** with the same photos and training,
+  `ColorUNet` is 1.0 dB above the simple CNN in the tank and 4.1 at sea.
+- **Part of the gain depends on seeing the whole tank.** On a region of the
+  photo it gains 2.0 dB when the network sees the whole photo, and 1.1 dB
+  when it sees that region alone.
 
 ### Classical baseline — Full-reference metrics (PSNR / SSIM)
 
@@ -313,7 +318,8 @@ finding is a metric-reliability caveat, not a restoration defect.
   sediment scatters light differently, so the results must be repeated in
   our own tank.
 - Better PSNR has not been shown to improve detection or mass estimation.
-  That will be measured separately.
+  In a first check, restoring the photos before a detector trained on
+  unrestored ones made it worse. For now, detection uses the original photo.
 
 **Detection limitations (Block B):**
 
@@ -394,9 +400,10 @@ python -m vision.src.restoration.compare_photo_size
 
 They need the weights of the CNN in `vision/checkpoints/restoration_cnn/`
 and those of `ColorUNet` in `vision/checkpoints/color_unet/`. Weights are
-not included, and the training program of `ColorUNet` will be added once
-its recipe is final. The download command for TUB and the expected output
-are in `vision/docs/restoration_comparison.md`.
+not included, and the training program of `ColorUNet` will be added next.
+These programs read validation photos, not the test photos of the table
+above. The download command for TUB and the expected output are in
+`vision/docs/restoration_comparison.md`.
 
 For the first Block B experiment (detection), place TrashCan, RiSID, and
 WPBB under `vision/data/public_datasets/`, then convert annotations to a
@@ -441,10 +448,10 @@ python -m pytest -q vision/tests
 |---|---:|
 | Data contracts | 76 |
 | Pipeline coordinator | 20 |
-| Restoration: adapters, networks, and comparisons | 59 |
+| Restoration: adapters, networks, and comparisons | 60 |
 | Detection adapter | 46 |
 | Dataset v2 | 466 |
-| **Total** | **667** |
+| **Total** | **668** |
 
 Validation environment:
 
@@ -481,15 +488,16 @@ as substitutes for experimental evidence.
 - [x] Deep learning restoration (simple CNN encoder-decoder) trained and evaluated
 - [x] Restoration methods compared on the same photos, including a published one
 - [x] Second restoration network (`ColorUNet`) implemented
-  - [ ] Final training with sea and tank photos, three seeds
-  - [ ] Training program and recipe added to the repository
-  - [ ] Final figures on the test photos
+  - [x] Final training with sea and tank photos, three seeds
+  - [x] Final figures on the test photos
+  - [ ] Training program added to the repository
+  - [ ] Restoration measured with photos of our own tank
   - [ ] Effect of restoration on detection and mass estimation
 - [x] Restoration of photos larger than 256 x 256
 - [x] Shared inference data contracts implemented and validated
 - [x] Modular pipeline coordinator implemented through dependency injection
 - [x] Classical and CNN restoration inference adapters implemented
-- [x] Automated validation: 667 test cases passed
+- [x] Automated validation: 668 test cases passed
 - [ ] Detection
   - [x] Unified 9-class scheme defined and verified
   - [x] Annotation conversion to YOLO format (COCO + PASCAL VOC sources)
